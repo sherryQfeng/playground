@@ -1,0 +1,32 @@
+city,county,lat,lng,date,temp_high,temp_low,humidity,precipitation,wind_speed,condition
+Houston,Harris,29.7604,-95.3698,2024-01-15,72,45,65,0.1,8,Partly Cloudy
+Dallas,Dallas,32.7767,-96.7970,2024-01-15,68,38,58,0.0,12,Sunny
+Austin,Travis,30.2672,-97.7431,2024-01-15,70,42,62,0.0,6,Clear
+San Antonio,Bexar,29.4241,-98.4936,2024-01-15,74,48,68,0.2,5,Cloudy
+Fort Worth,Tarrant,32.7555,-97.3308,2024-01-15,67,37,55,0.0,14,Sunny
+El Paso,El Paso,31.7619,-106.4850,2024-01-15,65,35,45,0.0,18,Windy
+Arlington,Tarrant,32.7357,-97.1081,2024-01-15,68,38,56,0.0,13,Sunny
+Corpus Christi,Nueces,27.8006,-97.3964,2024-01-15,76,52,72,0.3,9,Rainy
+Plano,Collin,33.0198,-96.6989,2024-01-15,66,36,54,0.0,11,Clear
+Lubbock,Lubbock,33.5779,-101.8552,2024-01-15,62,28,48,0.0,22,Windy
+Houston,Harris,29.7604,-95.3698,2024-06-15,95,78,85,0.8,6,Thunderstorms
+Dallas,Dallas,32.7767,-96.7970,2024-06-15,92,73,75,0.2,8,Hot
+Austin,Travis,30.2672,-97.7431,2024-06-15,94,76,80,0.5,4,Humid
+San Antonio,Bexar,29.4241,-98.4936,2024-06-15,96,79,82,0.6,3,Very Hot
+Fort Worth,Tarrant,32.7555,-97.3308,2024-06-15,91,72,73,0.1,9,Hot
+El Paso,El Paso,31.7619,-106.4850,2024-06-15,102,75,35,0.0,12,Scorching
+Arlington,Tarrant,32.7357,-97.1081,2024-06-15,92,73,74,0.2,8,Hot
+Corpus Christi,Nueces,27.8006,-97.3964,2024-06-15,89,81,88,1.2,7,Tropical
+Plano,Collin,33.0198,-96.6989,2024-06-15,90,71,72,0.1,7,Warm
+Lubbock,Lubbock,33.5779,-101.8552,2024-06-15,98,69,55,0.0,15,Dry Heat
+Houston,Harris,29.7604,-95.3698,2024-12-15,65,42,78,0.4,7,Cool
+Dallas,Dallas,32.7767,-96.7970,2024-12-15,58,32,68,0.1,15,Cold
+Austin,Travis,30.2672,-97.7431,2024-12-15,62,38,72,0.2,5,Mild
+San Antonio,Bexar,29.4241,-98.4936,2024-12-15,68,45,75,0.3,4,Pleasant
+Fort Worth,Tarrant,32.7555,-97.3308,2024-12-15,57,31,65,0.0,16,Cold
+El Paso,El Paso,31.7619,-106.4850,2024-12-15,62,28,42,0.0,20,Crisp
+Arlington,Tarrant,32.7357,-97.1081,2024-12-15,58,33,66,0.1,14,Cold
+Corpus Christi,Nueces,27.8006,-97.3964,2024-12-15,72,58,82,0.5,8,Mild
+Plano,Collin,33.0198,-96.6989,2024-12-15,56,30,64,0.0,13,Cold
+Lubbock,Lubbock,33.5779,-101.8552,2024-12-15,55,23,52,0.0,25,Frigid
+

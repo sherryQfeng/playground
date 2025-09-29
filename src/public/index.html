@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Texas Weather Analysis - MCP Server</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .search-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        select, input {
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .results-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .results-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .results-card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .neighbors-list {
+            list-style: none;
+        }
+
+        .neighbor-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .report-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .report-content {
+            line-height: 1.6;
+        }
+
+        .report-content h1, .report-content h2, .report-content h3 {
+            color: #667eea;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .report-content h1 {
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #667eea;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .ai-status {
+            margin-top: 10px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .ai-status.enabled {
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+            border: 1px solid rgba(0, 255, 0, 0.3);
+        }
+
+        .ai-status.disabled {
+            background: rgba(255, 255, 0, 0.2);
+            color: #ffaa00;
+            border: 1px solid rgba(255, 255, 0, 0.3);
+        }
+
+        .report-note {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .results-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌤️ Texas Weather Analysis</h1>
+            <p>MCP Server for Weather Forecasting, Trends & Regional Comparisons</p>
+            <div id="aiStatus" class="ai-status"></div>
+        </div>
+
+        <div class="search-section">
+            <form class="search-form" id="searchForm">
+                <div class="form-group">
+                    <label for="citySelect">Select Texas City:</label>
+                    <select id="citySelect" required>
+                        <option value="">Choose a city...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="radiusInput">Search Radius (km):</label>
+                    <input type="number" id="radiusInput" value="500" min="50" max="1000">
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn">🔍 Analyze Weather</button>
+                </div>
+            </form>
+        </div>
+
+        <div id="resultsContainer" style="display: none;">
+            <div class="results-section">
+                <div class="results-card">
+                    <h3>📊 Weather Statistics</h3>
+                    <div id="statsGrid" class="stats-grid"></div>
+                </div>
+                
+                <div class="results-card">
+                    <h3>🏘️ Neighboring Cities</h3>
+                    <ul id="neighborsList" class="neighbors-list"></ul>
+                </div>
+            </div>
+
+            <div class="results-section">
+                <div class="results-card">
+                    <h3>🌡️ Temperature Trends</h3>
+                    <div class="chart-container">
+                        <canvas id="tempChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="results-card">
+                    <h3>💧 Humidity Levels</h3>
+                    <div class="chart-container">
+                        <canvas id="humidityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-section">
+                <h3>📋 Comprehensive Weather Report</h3>
+                <div id="reportMetadata" class="report-note" style="display: none;"></div>
+                <div id="reportContent" class="report-content"></div>
+            </div>
+        </div>
+
+        <div id="loadingContainer" class="loading" style="display: none;">
+            Analyzing weather data...
+        </div>
+
+        <div id="errorContainer" class="error" style="display: none;"></div>
+    </div>
+
+    <script>
+        let tempChart, humidityChart;
+
+        // Load cities and check AI status on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Load cities
+                const response = await fetch('/api/cities');
+                const data = await response.json();
+                
+                const citySelect = document.getElementById('citySelect');
+                data.cities.forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+
+                // Check OpenAI status
+                checkOpenAIStatus();
+            } catch (error) {
+                showError('Failed to load cities: ' + error.message);
+            }
+        });
+
+        async function checkOpenAIStatus() {
+            try {
+                const response = await fetch('/api/openai-status');
+                const status = await response.json();
+                
+                const statusElement = document.getElementById('aiStatus');
+                
+                if (status.available && status.success) {
+                    statusElement.textContent = '🤖 AI-Powered Reports Enabled';
+                    statusElement.className = 'ai-status enabled';
+                } else if (status.available && !status.success) {
+                    // API key configured but connection failed
+                    statusElement.textContent = `⚠️ AI Unavailable: ${status.message}`;
+                    statusElement.className = 'ai-status disabled';
+                    statusElement.title = status.fullError || status.message;
+                } else {
+                    statusElement.textContent = '📝 Traditional Reports (Configure OpenAI for AI enhancement)';
+                    statusElement.className = 'ai-status disabled';
+                }
+            } catch (error) {
+                const statusElement = document.getElementById('aiStatus');
+                statusElement.textContent = '📝 Traditional Reports';
+                statusElement.className = 'ai-status disabled';
+            }
+        }
+
+        // Handle form submission
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const cityName = document.getElementById('citySelect').value;
+            const radius = document.getElementById('radiusInput').value;
+            
+            if (!cityName) {
+                showError('Please select a city');
+                return;
+            }
+
+            showLoading();
+            hideError();
+
+            try {
+                // Fetch analysis data
+                const analysisResponse = await fetch(`/api/analyze/${encodeURIComponent(cityName)}?radius=${radius}`);
+                const analysisData = await analysisResponse.json();
+                
+                if (!analysisResponse.ok) {
+                    throw new Error(analysisData.error);
+                }
+
+                // Fetch chart data
+                const chartResponse = await fetch(`/api/chart-data/${encodeURIComponent(cityName)}`);
+                const chartData = await chartResponse.json();
+
+                // Fetch report
+                const reportResponse = await fetch(`/api/report/${encodeURIComponent(cityName)}`);
+                const reportData = await reportResponse.json();
+
+                // Display results
+                displayResults(analysisData, chartData, reportData);
+                
+            } catch (error) {
+                showError('Analysis failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        });
+
+        function displayResults(analysis, chartData, reportData) {
+            // Show results container
+            document.getElementById('resultsContainer').style.display = 'block';
+
+            // Display statistics
+            displayStats(analysis.analysis);
+            
+            // Display neighbors
+            displayNeighbors(analysis.neighbors);
+            
+            // Display charts
+            displayCharts(chartData);
+            
+            // Display report
+            displayReport(reportData);
+        }
+
+        function displayStats(stats) {
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = '';
+
+            const statItems = [
+                { value: `${stats.temperatureRange.avgHigh}°F`, label: 'Avg High Temp' },
+                { value: `${stats.temperatureRange.avgLow}°F`, label: 'Avg Low Temp' },
+                { value: `${stats.avgHumidity}%`, label: 'Avg Humidity' },
+                { value: `${stats.avgWindSpeed} mph`, label: 'Avg Wind Speed' },
+                { value: `${stats.totalPrecipitation}"`, label: 'Total Precipitation' },
+                { value: stats.dataPoints, label: 'Data Points' }
+            ];
+
+            statItems.forEach(item => {
+                const statDiv = document.createElement('div');
+                statDiv.className = 'stat-item';
+                statDiv.innerHTML = `
+                    <div class="stat-value">${item.value}</div>
+                    <div class="stat-label">${item.label}</div>
+                `;
+                statsGrid.appendChild(statDiv);
+            });
+        }
+
+        function displayNeighbors(neighbors) {
+            const neighborsList = document.getElementById('neighborsList');
+            neighborsList.innerHTML = '';
+
+            neighbors.forEach(neighbor => {
+                const li = document.createElement('li');
+                li.className = 'neighbor-item';
+                li.innerHTML = `
+                    <strong>${neighbor.city}</strong>, ${neighbor.county} County
+                    <br><small>${neighbor.distance} km away</small>
+                `;
+                neighborsList.appendChild(li);
+            });
+        }
+
+        function displayCharts(chartData) {
+            // Destroy existing charts
+            if (tempChart) tempChart.destroy();
+            if (humidityChart) humidityChart.destroy();
+
+            // Temperature chart
+            const tempCtx = document.getElementById('tempChart').getContext('2d');
+            tempChart = new Chart(tempCtx, {
+                type: 'line',
+                data: chartData.temperature,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'Temperature (°F)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Humidity chart
+            const humidityCtx = document.getElementById('humidityChart').getContext('2d');
+            humidityChart = new Chart(humidityCtx, {
+                type: 'line',
+                data: chartData.humidity,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Humidity (%)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayReport(reportData) {
+            const reportContent = document.getElementById('reportContent');
+            const reportMetadata = document.getElementById('reportMetadata');
+            
+            // Handle both old format (just string) and new format (object with metadata)
+            let reportMarkdown, metadata;
+            if (typeof reportData === 'string') {
+                reportMarkdown = reportData;
+                metadata = null;
+            } else {
+                reportMarkdown = reportData.report;
+                metadata = reportData.metadata;
+            }
+            
+            // Display the report
+            reportContent.innerHTML = marked.parse(reportMarkdown);
+            
+            // Display metadata if available
+            if (metadata) {
+                const generationMethod = metadata.generatedBy === 'OpenAI' ? '🤖 AI-Generated' : '📝 Traditional';
+                const timeText = `Generated in ${metadata.generationTime}ms`;
+                const aiStatus = metadata.aiAvailable ? 'OpenAI Available' : 'OpenAI Unavailable';
+                
+                reportMetadata.innerHTML = `
+                    <strong>${generationMethod} Report</strong> | ${timeText} | ${aiStatus}
+                    ${metadata.generatedBy === 'OpenAI' ? '<br><em>This report was intelligently generated using OpenAI GPT models for enhanced insights and analysis.</em>' : '<br><em>This report was generated using traditional templates. Configure OpenAI for AI-enhanced reports.</em>'}
+                `;
+                reportMetadata.style.display = 'block';
+            } else {
+                reportMetadata.style.display = 'none';
+            }
+        }
+
+        function showLoading() {
+            document.getElementById('loadingContainer').style.display = 'block';
+            document.getElementById('resultsContainer').style.display = 'none';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingContainer').style.display = 'none';
+        }
+
+        function showError(message) {
+            const errorContainer = document.getElementById('errorContainer');
+            errorContainer.textContent = message;
+            errorContainer.style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('errorContainer').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+
