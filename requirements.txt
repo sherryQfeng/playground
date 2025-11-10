@@ -1,0 +1,29 @@
+# Python Course Requirements
+# Install with: pip install -r requirements.txt
+
+# Testing
+pytest>=7.4.0
+pytest-cov>=4.1.0
+
+# Type checking
+mypy>=1.5.0
+
+# Linting
+pylint>=2.17.0
+flake8>=6.1.0
+
+# Code formatting
+black>=23.7.0
+
+# CLI frameworks (for later days)
+click>=8.1.0
+
+# Rich terminal output (for later days)
+rich>=13.5.0
+
+# Database (for later days)
+sqlalchemy>=2.0.0
+
+# For async exercises (later days)
+aiohttp>=3.8.0
+
